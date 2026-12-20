@@ -576,7 +576,6 @@ function net(cv){
 /* rodapé: onda de pontos */
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('canvas[data-wave]').forEach(function(cv){
-    if(cv.dataset.wave==='hero'){net(cv);return}
     var ctx=cv.getContext('2d'),w=0,h=0,vis=true,foot=cv.dataset.wave==='footer';
     function size(){var r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);w=r.width;h=r.height;cv.width=Math.round(w*d);cv.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0)}
     function draw(t){
