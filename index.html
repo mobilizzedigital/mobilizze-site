@@ -54,7 +54,7 @@ svg.i{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .dark{background:var(--black);color:#fff}
 header.top{position:sticky;top:0;z-index:20;background:rgba(10,10,10,.9);backdrop-filter:blur(10px)}
 header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:76px;gap:20px}
-header.top img{height:38px;width:auto;filter:invert(1)}
+header.top img{height:38px;width:auto;max-width:none;flex:none;aspect-ratio:540/162;object-fit:contain;filter:invert(1)}
 header.top nav{display:flex;align-items:center;gap:clamp(14px,2.4vw,30px);font-size:14px;font-weight:550}
 header.top nav a{text-decoration:none;opacity:.92}
 header.top nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:6px}
@@ -236,7 +236,7 @@ footer{position:relative;overflow:hidden;border-radius:32px 32px 0 0;padding:cla
 footer canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.7}
 footer .wrap{position:relative;z-index:1}
 footer .cols{display:grid;grid-template-columns:minmax(0,4fr) repeat(3,minmax(0,2fr));gap:28px}
-footer img{height:36px;width:auto;margin-bottom:14px;filter:invert(1)}
+footer img{height:36px;width:auto;max-width:none;flex:none;aspect-ratio:540/162;object-fit:contain;margin-bottom:14px;filter:invert(1)}
 footer b{display:block;color:#fff;font-weight:600;margin-bottom:10px}
 footer a{display:block;text-decoration:none;padding:2px 0}
 footer a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
@@ -517,7 +517,7 @@ footer .copy{margin-top:56px;padding-top:20px;border-top:1px solid var(--dl);fon
   <canvas aria-hidden="true" data-wave="footer"></canvas>
   <div class="wrap">
     <div class="cols">
-      <div><img src="logo.png" alt="Mobilizze"><p>Software sob medida com IA.<br>Brasília, desde 2013.</p></div>
+      <div><img src="logo.png" alt="Mobilizze"><p>Quem atende é quem constrói.<br>Brasília, desde 2013.</p></div>
       <div><b>Serviços</b><a href="#modelos">Projeto sob medida</a><a href="#modelos">MVP</a><a href="#modelos">Automação e IA</a><a href="#modelos">Evolução e suporte</a></div>
       <div><b>Contato</b><a href="https://wa.me/5561985560820">WhatsApp (61) 9 8556-0820</a><a href="mailto:alex@mobilizze.com">alex@mobilizze.com</a><a href="https://diagnostico.mobilizze.com">Diagnóstico</a></div>
       <div><b>Escritório</b>DF Plaza Shopping, Torre B,<br>salas 1012 a 1017<br>Águas Claras, Brasília, DF</div>
@@ -527,10 +527,47 @@ footer .copy{margin-top:56px;padding-top:20px;border-top:1px solid var(--dl);fon
 </footer>
 
 <script>
-/* onda de pontos: colunas que sobem e descem */
 (function(){
+/* hero: rede de nós ligados, com pulsos de dados e reação ao cursor */
+function net(cv){
+  var ctx=cv.getContext('2d'),host=cv.parentElement,w=0,h=0,vis=true,nodes=[],pulses=[],mx=-999,my=-999,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var LINK=140,MOUSE=180;
+  function size(){var r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);w=r.width;h=r.height;cv.width=Math.round(w*d);cv.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);
+    var n=Math.max(28,Math.min(90,Math.round(w*h/15000)));nodes=[];
+    for(var i=0;i<n;i++)nodes.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,r:Math.random()<.18?2.2:1.3});}
+  function step(){
+    for(var i=0;i<nodes.length;i++){var p=nodes[i];p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;
+      var dx=p.x-mx,dy=p.y-my,dd=dx*dx+dy*dy;if(dd<14000&&dd>1){var f=.35/Math.sqrt(dd);p.x+=dx*f;p.y+=dy*f}}
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    var links=[];
+    for(var i=0;i<nodes.length;i++){for(var j=i+1;j<nodes.length;j++){
+      var a=nodes[i],b=nodes[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<LINK){var al=(1-d/LINK)*.26;links.push([a,b,al]);ctx.strokeStyle='rgba(255,255,255,'+al.toFixed(3)+')';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}}
+    for(var k=0;k<nodes.length;k++){var q=nodes[k],dm=Math.hypot(q.x-mx,q.y-my),near=dm<MOUSE;
+      if(near){ctx.strokeStyle='rgba(255,255,255,'+((1-dm/MOUSE)*.5).toFixed(3)+')';ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(mx,my);ctx.stroke()}
+      ctx.fillStyle='rgba(255,255,255,'+(near?.9:.5)+')';ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,6.283);ctx.fill()}
+    for(var m=pulses.length-1;m>=0;m--){var pl=pulses[m];pl.t+=.014;if(pl.t>=1){pulses.splice(m,1);continue}
+      var x=pl.a.x+(pl.b.x-pl.a.x)*pl.t,y=pl.a.y+(pl.b.y-pl.a.y)*pl.t;
+      var g=ctx.createRadialGradient(x,y,0,x,y,9);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,9,0,6.283);ctx.fill()}
+    if(!reduce&&links.length&&pulses.length<5&&Math.random()<.05){var L=links[Math.floor(Math.random()*links.length)];pulses.push({a:L[0],b:L[1],t:0})}
+  }
+  size();
+  addEventListener('resize',function(){size();draw()});
+  host.addEventListener('mousemove',function(e){var r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
+  host.addEventListener('mouseleave',function(){mx=my=-999});
+  if(reduce){draw();return}
+  if('IntersectionObserver' in window){new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(cv)}
+  var last=0;(function loop(ms){requestAnimationFrame(loop);if(!vis||ms-last<33)return;last=ms;step();draw()})(0);
+}
+
+/* rodapé: onda de pontos */
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('canvas[data-wave]').forEach(function(cv){
+    if(cv.dataset.wave==='hero'){net(cv);return}
     var ctx=cv.getContext('2d'),w=0,h=0,vis=true,foot=cv.dataset.wave==='footer';
     function size(){var r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);w=r.width;h=r.height;cv.width=Math.round(w*d);cv.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0)}
     function draw(t){
